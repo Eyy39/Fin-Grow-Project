@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fin_grow/models/budget.dart';
@@ -218,4 +220,104 @@ void main() {
     });
   });
 
+    // Test 6: Ignore other categories, income and transactions outside period
+    test('Other categories, income and other months are ignored', () {
+      final wallet = createWallet();
+      final service = BudgetService(wallet: wallet);
+      final budget = createTestBudget(service);
+
+      wallet.transactions.addAll([
+        // Matching food expense
+
+        createTransaction(
+          id: 'T1', 
+          amount: 300, 
+          type: TransactionType.expense, 
+          categoryId: 'C1',
+           date: DateTime(2026, 11, 10),
+          ),
+        // Different category
+        createTransaction(
+          id: 'T2', 
+          amount: 200, 
+          type: TransactionType.expense, 
+          categoryId: 'C2',
+           date: DateTime(2026, 11, 10),
+          ),
+
+        // income transaction
+        createTransaction(
+          id: 'T3', 
+          amount: 500, 
+          type: TransactionType.income, 
+          categoryId: 'C1',
+           date: DateTime(2026, 11, 10),
+          ),
+
+        // expense outside the budget period
+        createTransaction(
+          id: 'T4', 
+          amount: 100, 
+          type: TransactionType.expense, 
+          categoryId: 'C1',
+           date: DateTime(2026, 12, 5),
+          ),
+      ]);
+      expect(service.getSpent(budget), 300);
+      expect(service.getRemaining(budget), 700);
+    
+    });
+
+    // Spending updates after an expense is deleted
+    test('Usage updates when expense is deletes', () {
+      final wallet = createWallet();
+      final service = BudgetService(wallet: wallet);
+      final budget = createTestBudget(service);
+
+      wallet.transactions.add(
+        createTransaction(
+          id: 'T1', 
+          amount: 400, 
+          type: TransactionType.expense, 
+          categoryId: 'C1',
+           date: DateTime(2026, 11, 15),
+          ),
+
+      );
+      expect(service.getSpent(budget), 400);
+      expect(service.getRemaining(budget), 600);
+
+      // Delete the transaction from wallet
+      wallet.transactions.removeWhere(
+        (transaction) => transaction.transactionId == 'T1',
+      );
+
+      expect(service.getSpent(budget), 0);
+      expect(service.getRemaining(budget), 1000);
+    });
+
+    // Test 8: expense on the last day is counted
+    test('Expense on last day is counted', () {
+      final wallet = createWallet();
+      final service = BudgetService(wallet: wallet);
+      final budget = createTestBudget(
+        service,
+        startDate: DateTime(2026, 11, 1),
+        endDate: DateTime(2026, 11, 31),
+      );
+
+      wallet.transactions.add(
+        createTransaction(
+          id: 'T1', 
+          amount: 200, 
+          type: TransactionType.expense, 
+          categoryId: 'C1',
+           date: DateTime(2026, 11, 31),
+          ),
+      );
+
+      expect(service.getSpent(budget), 200);
+      expect(service.getRemaining(budget), 800);
+      
+    });
 }

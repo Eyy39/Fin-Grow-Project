@@ -9,8 +9,8 @@ class FinancialSummary {
     required this.totalIncome,
     required this.totalExpenses,
     required this.remainingBalance,
-    required this.expensesByCategory,
-  });
+    required Map<String, double> expensesByCategory,
+  }) : expensesByCategory = Map.unmodifiable(expensesByCategory);
 
   
 }
