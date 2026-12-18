@@ -1,4 +1,7 @@
 import 'package:fin_grow/models/transaction.dart';
+import 'package:fin_grow/models/transaction_type.dart';
+import 'package:fin_grow/screen/transaction_screen.dart';
+import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -10,6 +13,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  TransactionType? selectedType;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,36 +41,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Container(
-                  margin: EdgeInsets.all(20),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text('Income'),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: SizedBox(
+                width: double.infinity,
+                child: TransactionTypeSelector(
+                  selectedType: selectedType,
+                  showAll: false,
+                  onChanged: (newType) {
+                    setState(() {
+                      selectedType = newType;
+                    });
+                  },
                 ),
-
-                Container(
-                  margin: EdgeInsets.all(20),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text('Expense'),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(

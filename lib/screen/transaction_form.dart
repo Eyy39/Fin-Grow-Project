@@ -4,6 +4,7 @@ import 'package:fin_grow/data/category_data.dart';
 import 'package:fin_grow/models/category.dart';
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
+import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -92,35 +93,17 @@ class _TransactionFormState extends State<TransactionForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () => selectedType(TransactionType.expense),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: type == TransactionType.expense
-                            ? Colors.lightBlueAccent.shade100
-                            : Colors.grey.shade300,
-                        foregroundColor: type == TransactionType.expense
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      child: Text('Expense'),
-                    ),
-
-                    ElevatedButton(
-                      onPressed: () => selectedType(TransactionType.income),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: type == TransactionType.income
-                            ? Colors.lightBlueAccent.shade100
-                            : Colors.grey.shade300,
-                        foregroundColor: type == TransactionType.income
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      child: Text('Income'),
-                    ),
-                  ],
+                TransactionTypeSelector(
+                  selectedType: type,
+                  showAll: false,
+                  onChanged: (newType) {
+                    if (newType != null) {
+                      setState(() {
+                        type = newType;
+                        selectedCategory = null;
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 20),
                 TextFormField(

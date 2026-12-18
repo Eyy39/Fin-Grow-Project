@@ -1,5 +1,5 @@
 import 'package:fin_grow/models/transaction.dart';
-import 'package:fin_grow/screen/bottom_nav.dart';
+import 'package:fin_grow/widget/bottom_nav.dart';
 import 'package:fin_grow/screen/home_screen.dart';
 import 'package:fin_grow/screen/transaction_screen.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +21,12 @@ class _DashboardState extends State<Dashboard> {
     });
   }
 
+  void goToHome() {
+    setState(() {
+      selectedIndex = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // List of screens matching your 4 bottom nav tabs
@@ -29,6 +35,7 @@ class _DashboardState extends State<Dashboard> {
       TransactionScreen(
         transactions: transactions,
         onAddTransaction: addTransaction,
+        onGoHome: goToHome,
       ),
       const Scaffold(body: Center(child: Text('Budget'))),
       const Scaffold(body: Center(child: Text('Goal'))),
@@ -36,7 +43,7 @@ class _DashboardState extends State<Dashboard> {
 
     return Scaffold(
       // Shows the currently selected page
-      body: pages[selectedIndex],
+      body: IndexedStack(index: selectedIndex, children: pages),
 
       bottomNavigationBar: BottomNav(
         currentIndex: selectedIndex,

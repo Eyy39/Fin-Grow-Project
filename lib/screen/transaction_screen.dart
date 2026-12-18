@@ -1,15 +1,18 @@
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
 import 'package:fin_grow/screen/transaction_form.dart';
+import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
 
 class TransactionScreen extends StatefulWidget {
   final List<Transaction> transactions;
   final Function(Transaction) onAddTransaction;
+  final VoidCallback onGoHome;
   const TransactionScreen({
     super.key,
     required this.transactions,
     required this.onAddTransaction,
+    required this.onGoHome,
   });
 
   @override
@@ -18,9 +21,10 @@ class TransactionScreen extends StatefulWidget {
 
 class _TransactionScreenState extends State<TransactionScreen> {
   final List<Transaction> transactions = [];
-  void goBack() {
-    Navigator.pop(context);
-  }
+  TransactionType? selectedType;
+  // void goBack() {
+  //   Navigator.pop(context);
+  // }
 
   Future<void> addTransaction() async {
     final newTransaction = await Navigator.push<Transaction>(
@@ -28,17 +32,23 @@ class _TransactionScreenState extends State<TransactionScreen> {
       MaterialPageRoute(builder: (context) => const TransactionForm()),
     );
     if (newTransaction != null) {
-      setState(() {
-        widget.onAddTransaction(newTransaction);
-      });
+      widget.onAddTransaction(newTransaction);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final filteredTransactions = selectedType == null
+        ? widget.transactions
+        : widget.transactions
+              .where((item) => item.type == selectedType)
+              .toList();
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(onPressed: goBack, icon: Icon(Icons.arrow_back)),
+        leading: IconButton(
+          onPressed: widget.onGoHome,
+          icon: Icon(Icons.arrow_back),
+        ),
         title: Text('Trasanction'),
         titleTextStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 25),
         actions: [
@@ -71,63 +81,34 @@ class _TransactionScreenState extends State<TransactionScreen> {
               ),
             ),
 
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Container(
-                  margin: EdgeInsets.all(20),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text('All'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: TransactionTypeSelector(
+                  selectedType: selectedType,
+                  showAll: true,
+                  onChanged: (newType) {
+                    setState(() {
+                      selectedType = newType;
+                    });
+                  },
                 ),
-
-                Container(
-                  margin: EdgeInsets.all(20),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text('Income'),
-                ),
-
-                Container(
-                  margin: EdgeInsets.all(20),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text('Expense'),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 16),
 
             // Saved Transactions List
             Expanded(
-              child: widget.transactions.isEmpty
+              child: filteredTransactions.isEmpty
                   ? const Center(
                       child: Text('No transactions yet. Tap + to add!'),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: widget.transactions.length,
+                      itemCount: filteredTransactions.length,
                       itemBuilder: (context, index) {
-                        final item = widget.transactions[index];
+                        final item = filteredTransactions[index];
                         final isIncome = item.type == TransactionType.income;
 
                         return Card(
@@ -166,5 +147,3 @@ class _TransactionScreenState extends State<TransactionScreen> {
     );
   }
 }
-
-void onPressed() {}
