@@ -17,6 +17,58 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(color: Colors.green.shade300),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'FinGrow',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 24,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    'Manage Your Money Wisely',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: const Text(
+                'GENERAL',
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.assessment),
+              title: Text('Financial Reports'),
+              onTap: () {},
+            ),
+            ListTile(
+              leading: Icon(Icons.date_range),
+              title: Text('Transaction History'),
+              onTap: () {},
+            ),
+            ListTile(
+              leading: Icon(Icons.savings),
+              title: Text('Saving Goal'),
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
       appBar: AppBar(
         title: Text('FinGrow'),
         titleTextStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 30),
@@ -30,14 +82,25 @@ class _HomeScreenState extends State<HomeScreen> {
               margin: EdgeInsets.all(20),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               width: double.infinity,
-              height: 150,
+              height: 100,
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.black),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Text(
-                'Total Balance',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Total Balance',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    '\$0.00',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                ],
               ),
             ),
 
@@ -56,10 +119,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            // const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: onPressed,
+                  icon: const Icon(Icons.bar_chart),
+                  label: const Text(
+                    'View Financial Summary',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: onPressed,
-              child: const Text('View Financial Summary'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Recently Activity',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  TextButton(
+                    onPressed: onPressed,
+                    child: const Text('See All'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
