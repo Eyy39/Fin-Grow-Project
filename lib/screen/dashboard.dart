@@ -31,7 +31,7 @@ class _DashboardState extends State<Dashboard> {
   Widget build(BuildContext context) {
     // List of screens matching your 4 bottom nav tabs
     final List<Widget> pages = [
-      HomeScreen(transactions: transactions),
+      HomeScreen(transactions: transactions,),
       TransactionScreen(
         transactions: transactions,
         onAddTransaction: addTransaction,
