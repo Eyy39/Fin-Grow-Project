@@ -10,6 +10,6 @@ List<Category> categories = [
   Category(categoryId: 'C005', categoryName: 'Transport', type: TransactionType.expense),
   Category(categoryId: 'C006', categoryName: 'Shopping', type: TransactionType.expense),
   Category(categoryId: 'C007', categoryName: 'Bill', type: TransactionType.expense),
-  Category(categoryId: 'C007', categoryName: 'Emergency', type: TransactionType.expense),
+  Category(categoryId: 'C008', categoryName: 'Emergency', type: TransactionType.expense),
 
 ];

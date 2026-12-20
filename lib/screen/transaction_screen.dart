@@ -1,5 +1,8 @@
+import 'package:fin_grow/data/category_data.dart';
+import 'package:fin_grow/models/category_icon.dart';
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
+import 'package:fin_grow/screen/transaction_detail.dart';
 import 'package:fin_grow/screen/transaction_form.dart';
 import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
@@ -22,9 +25,22 @@ class TransactionScreen extends StatefulWidget {
 class _TransactionScreenState extends State<TransactionScreen> {
   final List<Transaction> transactions = [];
   TransactionType? selectedType;
-  // void goBack() {
-  //   Navigator.pop(context);
-  // }
+  Future<void> showTransactionDetail(Transaction item) async {
+    final action = await Navigator.push<TransactionDetailAction>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TransactionDetailScreen(transaction: item),
+      ),
+    );
+    if(!mounted) return;
+    if(action == TransactionDetailAction.delete){
+      setState(() {
+        widget.transactions.remove(item);
+      });
+    }else if(action == TransactionDetailAction.edit){
+
+    }
+  }
 
   Future<void> addTransaction() async {
     final newTransaction = await Navigator.push<Transaction>(
@@ -110,6 +126,9 @@ class _TransactionScreenState extends State<TransactionScreen> {
                       itemBuilder: (context, index) {
                         final item = filteredTransactions[index];
                         final isIncome = item.type == TransactionType.income;
+                        final itemCategory = categories.firstWhere(
+                          (category) => category.categoryId == item.categoryId,
+                        );
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -118,6 +137,14 @@ class _TransactionScreenState extends State<TransactionScreen> {
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: ListTile(
+                            onTap: () {
+                              showTransactionDetail(item);
+                            },
+                            leading: TransactionCategoryIcon(
+                              category: itemCategory.categoryName,
+                              radius: 24,
+                              iconSize: 21,
+                            ),
                             title: Text(
                               item.title,
                               style: const TextStyle(

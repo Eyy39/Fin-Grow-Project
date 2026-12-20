@@ -1,15 +1,15 @@
+import 'package:fin_grow/data/category_data.dart';
+import 'package:fin_grow/models/balance_card.dart';
+import 'package:fin_grow/models/category_icon.dart';
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
-import 'package:fin_grow/screen/transaction_screen.dart';
 import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<Transaction> transactions;
-  const HomeScreen({
-    super.key,
-    required this.transactions,
-  });
+
+  const HomeScreen({super.key, required this.transactions});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -18,18 +18,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   TransactionType? selectedType;
   bool showAllTransactions = false;
+
   @override
   Widget build(BuildContext context) {
-    // filter by selected type
-    final filteredTransactions = widget.transactions
-        .where((item) => selectedType == null || item.type == selectedType)
-        .toList();
-    // newest transactions
-    filteredTransactions.sort((a, b) => b.date.compareTo(a.date));
+    // Filter by selected type
+    final filteredTransactions =
+        widget.transactions
+            .where((item) => selectedType == null || item.type == selectedType)
+            .toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
+
+    // Display all transactions or only the latest five.
     final displayedTransactions = showAllTransactions
         ? filteredTransactions
         : filteredTransactions.take(5).toList();
+
+    // Calculate total income and expense.
+    final income = _totalFor(TransactionType.income);
+    final expense = _totalFor(TransactionType.expense);
+
     return Scaffold(
+      // Navigation drawer
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
@@ -39,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'FinGrow',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
@@ -47,16 +56,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  Text(
+                  const Text(
                     'Manage Your Money Wisely',
                     style: TextStyle(color: Colors.white70),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: const Text(
+
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
                 'GENERAL',
                 style: TextStyle(
                   color: Colors.grey,
@@ -64,58 +74,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+
             ListTile(
-              leading: Icon(Icons.assessment),
-              title: Text('Financial Reports'),
-              onTap: () {},
+              leading: const Icon(Icons.assessment),
+              title: const Text('Financial Reports'),
+              onTap: () {
+                Navigator.pop(context);
+              },
             ),
+
             ListTile(
-              leading: Icon(Icons.date_range),
-              title: Text('Transaction History'),
-              onTap: () {},
+              leading: const Icon(Icons.date_range),
+              title: const Text('Transaction History'),
+              onTap: () {
+                Navigator.pop(context);
+              },
             ),
+
             ListTile(
-              leading: Icon(Icons.savings),
-              title: Text('Saving Goal'),
-              onTap: () {},
+              leading: const Icon(Icons.savings),
+              title: const Text('Saving Goal'),
+              onTap: () {
+                Navigator.pop(context);
+              },
             ),
           ],
         ),
       ),
+
+      // App bar
       appBar: AppBar(
-        title: Text('FinGrow'),
-        titleTextStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 30),
+        title: const Text('FinGrow'),
+        titleTextStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 30,
+        ),
         shape: const Border(bottom: BorderSide(color: Colors.black, width: 1)),
       ),
+      // body
       body: ListView(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         children: [
-          Container(
-            margin: EdgeInsets.all(20),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            width: double.infinity,
-            height: 100,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.black),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  'Total Balance',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                ),
-                SizedBox(height: 10),
-                Text(
-                  '\$0.00',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
+          // Balance card
+          BalanceCard(
+            balance: income - expense,
+            income: income,
+            expense: expense,
           ),
 
+          const SizedBox(height: 20),
+
+          // Transaction type selector
           Padding(
             padding: const EdgeInsets.all(20),
             child: SizedBox(
@@ -126,18 +135,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 onChanged: (newType) {
                   setState(() {
                     selectedType = newType;
+                    showAllTransactions = false;
                   });
                 },
               ),
             ),
           ),
-          // const SizedBox(height: 20),
+          // Financial summary button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: onPressed,
+                onPressed: () {},
                 icon: const Icon(Icons.bar_chart),
                 label: const Text(
                   'View Financial Summary',
@@ -155,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 20),
+          // Recent activity heading
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -165,19 +176,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 TextButton(
-                  onPressed: () {
-                    setState(() {
-                      showAllTransactions = !showAllTransactions;
-                    });
-                  },
-                  child: Text(showAllTransactions? 'Show less' : 'See All'),
+                  onPressed: filteredTransactions.length <= 5
+                      ? null
+                      : () {
+                          setState(() {
+                            showAllTransactions = !showAllTransactions;
+                          });
+                        },
+                  child: Text(showAllTransactions ? 'Show less' : 'See All'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-
-          // Recent Transactions
+          // Recent transactions
           if (displayedTransactions.isEmpty)
             const Padding(
               padding: EdgeInsets.all(30),
@@ -201,6 +213,9 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             ...displayedTransactions.map((item) {
               final isIncome = item.type == TransactionType.income;
+              final itemCategory = categories.firstWhere(
+                (category) => category.categoryId == item.categoryId,
+              );
 
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
@@ -209,26 +224,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   side: const BorderSide(color: Colors.black12),
                 ),
                 child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: isIncome
-                        ? Colors.green.shade100
-                        : Colors.red.shade100,
-                    child: Icon(
-                      isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                      color: isIncome ? Colors.green : Colors.red,
-                    ),
+                  leading: TransactionCategoryIcon(
+                    category: itemCategory.categoryName,
+                    radius: 24,
+                    iconSize: 21,
                   ),
-
+                  //   child: Icon(
+                  //     isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                  //     color: isIncome ? Colors.green : Colors.red,
+                  //   ),
+                  // ),
                   title: Text(
                     item.title,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-
                   subtitle: Text(
                     '${item.date.day}/${item.date.month}/${item.date.year}'
                     ' • ${item.description}',
                   ),
-
                   trailing: Text(
                     '${isIncome ? '+' : '-'}\$${item.amount.toStringAsFixed(2)}',
                     style: TextStyle(
@@ -243,6 +256,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
 
-void onPressed() {}
+  // Calculate total income or expense.
+  double _totalFor(TransactionType type) {
+    return widget.transactions
+        .where((item) => item.type == type)
+        .fold<double>(0, (sum, item) => sum + item.amount);
+  }
+}
