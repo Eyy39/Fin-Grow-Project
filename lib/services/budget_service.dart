@@ -22,6 +22,7 @@ class BudgetService {
     required String categoryId,
     required DateTime startDate,
     required DateTime endDate,
+    double alertPercent = 100,
   }) {
 
     if (amount <= 0) {
@@ -62,13 +63,45 @@ class BudgetService {
       category: selectedCategory, 
       startDate: startDate, 
       endDate: endDate,
+      alertPercent: alertPercent,
       );
       
       wallet.budgets.add(budget);
 
       wallet.nextId = (nextNumber + 1).toString();
+  }
 
+  // Update an existing budget
+  void updateBudget({
+    required String budgetId,
+    required double amount,
+    required String categoryId,
+    required DateTime startDate,
+    required DateTime endDate,
+    required double alertPercent,
+  }) {
+    if (amount <= 0) {
+      throw ValidationException('Budget amount must be greater than 0.');
+    }
+    if (endDate.isBefore(startDate)) {
+      throw ValidationException('End date cannot be before start Date.');
+    }
 
+    final budget = wallet.budgets.firstWhere(
+      (b) => b.budgetId == budgetId,
+      orElse: () => throw ValidationException('Budget not found.'),
+    );
+    final category = wallet.categories.firstWhere(
+      (c) => c.categoryId == categoryId,
+      orElse: () => throw ValidationException('Category does not exist.'),
+    );
+
+    budget.budgetName = category.categoryName;
+    budget.category = category;
+    budget.amount = amount;
+    budget.startDate = startDate;
+    budget.endDate = endDate;
+    budget.alertPercent = alertPercent;
   }
 
   // Delete a budget

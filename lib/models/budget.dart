@@ -7,9 +7,10 @@ class Budget {
   final String budgetId;
   String budgetName;
   double amount;
-  final Category category;
+  Category category;
   DateTime startDate;
   DateTime endDate;
+  double alertPercent;
 
   Budget({
     required this.budgetId,
@@ -18,6 +19,7 @@ class Budget {
     required this.category,
     required this.startDate,
     required this.endDate,
+    this.alertPercent = 100,
   });
 
   bool appliesTo(Transaction transaction) {

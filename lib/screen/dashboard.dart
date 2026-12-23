@@ -1,5 +1,6 @@
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/wallet.dart';
+import 'package:fin_grow/screen/budgets/budget_screen.dart';
 import 'package:fin_grow/services/summary_service.dart';
 import 'package:fin_grow/widget/bottom_nav.dart';
 import 'package:fin_grow/screen/home_screen.dart';
@@ -53,7 +54,7 @@ class _DashboardState extends State<Dashboard> {
         onAddTransaction: addTransaction,
         onGoHome: goToHome,
       ),
-      const Scaffold(body: Center(child: Text('Budget'))),
+      BudgetScreen(wallet: wallet, onGoHome: goToHome),
       // Display the savings goals screen
       SavingsGoalListScreen(savingGoalService: savingGoalService),
       //const Scaffold(body: Center(child: Text('Goal'))),
