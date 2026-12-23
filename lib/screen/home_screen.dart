@@ -6,10 +6,15 @@ import 'package:fin_grow/models/transaction_type.dart';
 import 'package:fin_grow/widget/transaction_type_selector.dart';
 import 'package:flutter/material.dart';
 
+import 'package:fin_grow/services/summary_service.dart';
+import 'package:fin_grow/screen/financial_summary/financial_summary_screen.dart';
+
 class HomeScreen extends StatefulWidget {
   final List<Transaction> transactions;
 
-  const HomeScreen({super.key, required this.transactions});
+  const HomeScreen({super.key, required this.transactions, required this.summaryService});
+
+  final SummaryService summaryService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -147,7 +152,15 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context, 
+                    MaterialPageRoute(builder: (context)=> FinancialSummaryScreen(
+                      summaryService: widget.summaryService,
+                      ),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.bar_chart),
                 label: const Text(
                   'View Financial Summary',

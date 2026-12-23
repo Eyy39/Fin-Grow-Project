@@ -1,19 +1,35 @@
 import 'package:fin_grow/models/transaction.dart';
+import 'package:fin_grow/models/wallet.dart';
+import 'package:fin_grow/services/summary_service.dart';
 import 'package:fin_grow/widget/bottom_nav.dart';
 import 'package:fin_grow/screen/home_screen.dart';
 import 'package:fin_grow/screen/transaction_screen.dart';
 import 'package:flutter/material.dart';
+
+import 'package:fin_grow/screen/savings/savings_goal_list_screen.dart';
+import 'package:fin_grow/data/sample_wallet.dart';
+import 'package:fin_grow/services/saving_goal_service.dart';
+import 'package:fin_grow/screen/financial_summary/financial_summary_screen.dart';
+
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
 
   @override
   State<Dashboard> createState() => _DashboardState();
+
 }
 
 class _DashboardState extends State<Dashboard> {
   int selectedIndex = 0;
   final List<Transaction> transactions = [];
+
+  // store the wallet thhat contains the sample saving_goal.
+  final Wallet wallet = createSampleWallet();
+
+  //create the servisce using wallet
+  late final SavingGoalService savingGoalService = SavingGoalService(wallet: wallet);
+  late final SummaryService summaryService =SummaryService(wallet: wallet);
 
   void addTransaction(Transaction newTransaction) {
     setState(() {
@@ -31,14 +47,16 @@ class _DashboardState extends State<Dashboard> {
   Widget build(BuildContext context) {
     // List of screens matching your 4 bottom nav tabs
     final List<Widget> pages = [
-      HomeScreen(transactions: transactions,),
+      HomeScreen(transactions: transactions, summaryService: summaryService,),
       TransactionScreen(
         transactions: transactions,
         onAddTransaction: addTransaction,
         onGoHome: goToHome,
       ),
       const Scaffold(body: Center(child: Text('Budget'))),
-      const Scaffold(body: Center(child: Text('Goal'))),
+      // Display the savings goals screen
+      SavingsGoalListScreen(savingGoalService: savingGoalService),
+      //const Scaffold(body: Center(child: Text('Goal'))),
     ];
 
     return Scaffold(

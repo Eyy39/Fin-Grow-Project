@@ -9,7 +9,7 @@ class SummaryService {
     required this.wallet,
   });
 
-  FinancialSummary generateSummary() {
+  FinancialSummary generateSummary({required int month, required int year}) {
     double totalIncome =0;
     double totalExpenses = 0;
 
@@ -23,6 +23,11 @@ class SummaryService {
 
     // calculate income and expense
     for (final transaction in wallet.transactions) {
+
+      if (transaction.date.month != month || transaction.date.year != year){
+        continue;
+      }
+
       if(transaction.type == TransactionType.income) {
         totalIncome += transaction.amount;
       } else if (transaction.type == TransactionType.expense) {
