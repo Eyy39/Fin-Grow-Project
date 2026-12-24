@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:fin_grow/services/summary_service.dart';
 import 'package:fin_grow/screen/financial_summary/financial_summary_screen.dart';
 
+
 class HomeScreen extends StatefulWidget {
   final List<Transaction> transactions;
 
@@ -49,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(color: Colors.green.shade300),
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary,),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -113,6 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
         titleTextStyle: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 30,
+          color: Colors.white,
         ),
         shape: const Border(bottom: BorderSide(color: Colors.black, width: 1)),
       ),
@@ -166,14 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'View Financial Summary',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                
               ),
             ),
           ),
