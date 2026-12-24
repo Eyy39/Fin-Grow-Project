@@ -1,21 +1,37 @@
+
 import 'package:fin_grow/data/category_data.dart';
 import 'package:fin_grow/models/balance_card.dart';
 import 'package:fin_grow/models/category_icon.dart';
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
+import 'package:fin_grow/services/saving_goal_service.dart';
 import 'package:fin_grow/widget/transaction_type_selector.dart';
+import 'package:fin_grow/screen/transaction_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:fin_grow/services/summary_service.dart';
 import 'package:fin_grow/screen/financial_summary/financial_summary_screen.dart';
-
+import 'package:fin_grow/screen/savings/savings_goal_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<Transaction> transactions;
-
-  const HomeScreen({super.key, required this.transactions, required this.summaryService});
-
   final SummaryService summaryService;
+  final SavingGoalService savingGoalService;
+
+  // Transaction callbacks
+  final void Function(Transaction) onAddTransaction;
+  final VoidCallback onGoHome;
+  final void Function(Transaction?) onTransactionChanged;
+
+  const HomeScreen({
+    super.key,
+    required this.transactions,
+    required this.summaryService,
+    required this.savingGoalService,
+    required this.onAddTransaction,
+    required this.onGoHome,
+    required this.onTransactionChanged,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -50,7 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary,),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -81,27 +99,61 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
+            // Financial Reports
             ListTile(
               leading: const Icon(Icons.assessment),
               title: const Text('Financial Reports'),
               onTap: () {
                 Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => FinancialSummaryScreen(
+                      summaryService: widget.summaryService,
+                    ),
+                  ),
+                );
               },
             ),
 
+            // Transaction History
             ListTile(
               leading: const Icon(Icons.date_range),
               title: const Text('Transaction History'),
               onTap: () {
                 Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TransactionScreen(
+                      transactions: widget.transactions,
+                      onAddTransaction: widget.onAddTransaction,
+                      onGoHome: widget.onGoHome,
+                      onTransactionChanged: widget.onTransactionChanged,
+                      isFromDrawer: true,
+                    ),
+                  ),
+                );
               },
             ),
 
+            // Saving Goal
             ListTile(
               leading: const Icon(Icons.savings),
               title: const Text('Saving Goal'),
               onTap: () {
                 Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SavingsGoalListScreen(
+                      savingGoalService: widget.savingGoalService,
+                    ),
+                  ),
+                );
               },
             ),
           ],
@@ -116,9 +168,12 @@ class _HomeScreenState extends State<HomeScreen> {
           fontSize: 30,
           color: Colors.white,
         ),
-        shape: const Border(bottom: BorderSide(color: Colors.black, width: 1)),
+        shape: const Border(
+          bottom: BorderSide(color: Colors.black, width: 1),
+        ),
       ),
-      // body
+
+      // Body
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -148,6 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+
           // Financial summary button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -156,9 +212,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ElevatedButton.icon(
                 onPressed: () {
                   Navigator.push(
-                    context, 
-                    MaterialPageRoute(builder: (context)=> FinancialSummaryScreen(
-                      summaryService: widget.summaryService,
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => FinancialSummaryScreen(
+                        summaryService: widget.summaryService,
                       ),
                     ),
                   );
@@ -166,13 +223,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.bar_chart),
                 label: const Text(
                   'View Financial Summary',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
-                
               ),
             ),
           ),
+
           const SizedBox(height: 20),
+
           // Recent activity heading
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -181,7 +242,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const Text(
                   'Recent Activity',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 TextButton(
                   onPressed: filteredTransactions.length <= 5
@@ -191,12 +255,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             showAllTransactions = !showAllTransactions;
                           });
                         },
-                  child: Text(showAllTransactions ? 'Show less' : 'See All'),
+                  child: Text(
+                    showAllTransactions ? 'Show less' : 'See All',
+                  ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 10),
+
           // Recent transactions
           if (displayedTransactions.isEmpty)
             const Padding(
@@ -212,7 +280,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 10),
                     Text(
                       'No transactions yet',
-                      style: TextStyle(color: Colors.grey, fontSize: 16),
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 16,
+                      ),
                     ),
                   ],
                 ),
@@ -221,12 +292,16 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             ...displayedTransactions.map((item) {
               final isIncome = item.type == TransactionType.income;
+
               final itemCategory = categories.firstWhere(
                 (category) => category.categoryId == item.categoryId,
               );
 
               return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: const BorderSide(color: Colors.black12),
@@ -237,14 +312,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     radius: 24,
                     iconSize: 21,
                   ),
-                  //   child: Icon(
-                  //     isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                  //     color: isIncome ? Colors.green : Colors.red,
-                  //   ),
-                  // ),
                   title: Text(
                     item.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   subtitle: Text(
                     '${item.date.day}/${item.date.month}/${item.date.year}'

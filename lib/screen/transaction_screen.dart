@@ -13,11 +13,14 @@ class TransactionScreen extends StatefulWidget {
   final Function(Transaction) onAddTransaction;
   final Function(Transaction?) onTransactionChanged;
   final VoidCallback onGoHome;
+  final bool isFromDrawer;
+
   const TransactionScreen({
     super.key,
     required this.transactions,
     required this.onAddTransaction,
     required this.onGoHome, required this.onTransactionChanged,
+    required this.isFromDrawer,
   });
 
   @override
@@ -87,7 +90,14 @@ class _TransactionScreenState extends State<TransactionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: widget.onGoHome,
+          onPressed: (){
+            if (widget.isFromDrawer){
+              Navigator.pop(context);
+
+            } else {
+              widget.onGoHome();
+            }
+          },
           icon: Icon(Icons.arrow_back),
         ),
         title: Text('Trasanction'),
