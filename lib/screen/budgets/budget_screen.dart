@@ -68,11 +68,19 @@ class _BudgetScreenState extends State<BudgetScreen> {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: LinearProgressIndicator(
-            value: (spent / budget.amount).clamp(0.0, 1.0),
-            minHeight: 10,
-            color: color,
-            backgroundColor: Colors.grey.shade300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LinearProgressIndicator(
+                value: (spent / budget.amount).clamp(0.0, 1.0),
+                minHeight: 10,
+                color: color,
+                backgroundColor: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              const SizedBox(height: 6,),
+              Text('Alert at ${budget.alertPercent.toInt()}%'),
+            ],
           ),
         ),
       ),

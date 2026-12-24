@@ -1,12 +1,12 @@
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/wallet.dart';
 import 'package:fin_grow/screen/budgets/budget_screen.dart';
+import 'package:fin_grow/screen/budgets/budget_warning.dart';
 import 'package:fin_grow/services/summary_service.dart';
 import 'package:fin_grow/widget/bottom_nav.dart';
 import 'package:fin_grow/screen/home_screen.dart';
 import 'package:fin_grow/screen/transaction_screen.dart';
 import 'package:flutter/material.dart';
-
 import 'package:fin_grow/screen/savings/savings_goal_list_screen.dart';
 import 'package:fin_grow/data/sample_wallet.dart';
 import 'package:fin_grow/services/saving_goal_service.dart';
@@ -23,7 +23,7 @@ class Dashboard extends StatefulWidget {
 
 class _DashboardState extends State<Dashboard> {
   int selectedIndex = 0;
-  final List<Transaction> transactions = [];
+  List<Transaction> get transactions => wallet.transactions;
 
   // store the wallet thhat contains the sample saving_goal.
   final Wallet wallet = createSampleWallet();
@@ -32,16 +32,25 @@ class _DashboardState extends State<Dashboard> {
   late final SavingGoalService savingGoalService = SavingGoalService(wallet: wallet);
   late final SummaryService summaryService =SummaryService(wallet: wallet);
 
-  void addTransaction(Transaction newTransaction) {
+  Future<void> addTransaction(Transaction newTransaction) async {
+    
     setState(() {
       transactions.add(newTransaction);
     });
+    await showBudgetWarning(context, wallet, newTransaction);
   }
 
   void goToHome() {
     setState(() {
       selectedIndex = 0;
     });
+  }
+  Future<void> transactionChanged(Transaction? transaction) async{
+    setState(() {
+    });
+    if(transaction != null){
+      await showBudgetWarning(context, wallet, transaction);
+    }
   }
 
   @override
@@ -53,6 +62,7 @@ class _DashboardState extends State<Dashboard> {
         transactions: transactions,
         onAddTransaction: addTransaction,
         onGoHome: goToHome,
+        onTransactionChanged: transactionChanged,
       ),
       BudgetScreen(wallet: wallet, onGoHome: goToHome),
       // Display the savings goals screen

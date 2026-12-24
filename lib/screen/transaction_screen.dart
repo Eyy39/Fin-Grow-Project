@@ -2,6 +2,7 @@ import 'package:fin_grow/data/category_data.dart';
 import 'package:fin_grow/models/category_icon.dart';
 import 'package:fin_grow/models/transaction.dart';
 import 'package:fin_grow/models/transaction_type.dart';
+import 'package:fin_grow/screen/edit_transaction.dart';
 import 'package:fin_grow/screen/transaction_detail.dart';
 import 'package:fin_grow/screen/transaction_form.dart';
 import 'package:fin_grow/widget/transaction_type_selector.dart';
@@ -10,12 +11,13 @@ import 'package:flutter/material.dart';
 class TransactionScreen extends StatefulWidget {
   final List<Transaction> transactions;
   final Function(Transaction) onAddTransaction;
+  final Function(Transaction?) onTransactionChanged;
   final VoidCallback onGoHome;
   const TransactionScreen({
     super.key,
     required this.transactions,
     required this.onAddTransaction,
-    required this.onGoHome,
+    required this.onGoHome, required this.onTransactionChanged,
   });
 
   @override
@@ -23,7 +25,7 @@ class TransactionScreen extends StatefulWidget {
 }
 
 class _TransactionScreenState extends State<TransactionScreen> {
-  final List<Transaction> transactions = [];
+ 
   TransactionType? selectedType;
   Future<void> showTransactionDetail(Transaction item) async {
     final action = await Navigator.push<TransactionDetailAction>(
@@ -32,17 +34,16 @@ class _TransactionScreenState extends State<TransactionScreen> {
         builder: (context) => TransactionDetailScreen(transaction: item),
       ),
     );
-    if(!mounted) return;
-    if(action == TransactionDetailAction.delete){
-      setState(() {
-        widget.transactions.remove(item);
-      });
-    }else if(action == TransactionDetailAction.edit){
-
+    if (!mounted) return;
+    if (action == TransactionDetailAction.delete) {
+      deleteTransaction(item);
+    } else if (action == TransactionDetailAction.edit) {
+      await editTransaction(item);
     }
   }
 
   Future<void> addTransaction() async {
+    
     final newTransaction = await Navigator.push<Transaction>(
       context,
       MaterialPageRoute(builder: (context) => const TransactionForm()),
@@ -50,6 +51,30 @@ class _TransactionScreenState extends State<TransactionScreen> {
     if (newTransaction != null) {
       widget.onAddTransaction(newTransaction);
     }
+  }
+  void deleteTransaction(Transaction item){
+    widget.transactions.remove(item);
+    widget.onTransactionChanged(null);
+  }
+
+  Future<void> editTransaction(Transaction item) async {
+    final result = await Navigator.push<EditTransactionResult>(
+      context,
+      MaterialPageRoute(builder: (_) => EditTransaction(transaction: item)),
+    );
+    if(result == null || !mounted) return;
+    if(result.delete){
+      deleteTransaction(item);
+      return;
+    }
+    final saved = result.transaction!;
+    item.title = saved.title;
+    item.amount = saved.amount;
+    item.type = saved.type;
+    item.categoryId = saved.categoryId;
+    item.description = saved.description;
+    item.date = saved.date;
+    widget.onTransactionChanged(item);
   }
 
   @override

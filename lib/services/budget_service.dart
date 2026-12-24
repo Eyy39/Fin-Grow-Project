@@ -135,7 +135,7 @@ class BudgetService {
       return BudgetStatus.exceeded;
     }
 
-    else if (spent >= budget.amount) {
+    else if (getWarning(budget)) {
       return BudgetStatus.warning;
     }
     else {
@@ -146,7 +146,7 @@ class BudgetService {
 
   // Check whether spending has reached the budget limit
   bool getWarning(Budget budget) {
-    return getSpent(budget) >= budget.amount;
+    return getSpent(budget) >= budget.amount * budget.alertPercent/100;
   }
 
   
